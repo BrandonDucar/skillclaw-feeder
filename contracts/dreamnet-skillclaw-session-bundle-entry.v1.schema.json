@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamnet.ink/schemas/dreamnet-skillclaw-session-bundle-entry.v1.schema.json",
+  "title": "DreamNet Shared SkillClaw Session Bundle Entry & 5-Turn JSONL Sequence (v1)",
+  "description": "Single shared schema fixture freezing both Python SkillClaw Feeder (v2.1) and OpenClaw Feeder (v1.1) on one canonical staging contract (G0w section 0.8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "group_id",
+    "session_id",
+    "source_id",
+    "source_kind",
+    "target_relpath",
+    "raw_jsonl_bytes",
+    "raw_jsonl_sha256",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dreamnet.skillclaw-session-bundle-entry.v1"
+    },
+    "group_id": {
+      "const": "dreamnet-staging"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{3,80}$"
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_relpath": {
+      "type": "string",
+      "pattern": "^dreamnet-staging/sessions/[A-Za-z0-9_.-]{3,80}\\.jsonl$"
+    },
+    "raw_jsonl_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "raw_jsonl_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "records": {
+      "$ref": "#/$defs/records_sequence"
+    }
+  },
+  "$defs": {
+    "utc_iso": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$"
+    },
+    "text_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": {
+        "type": { "const": "text" },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "session_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "schema_version",
+        "id",
+        "timestamp",
+        "group_id",
+        "priority_queue",
+        "grader_first",
+        "craft_tags",
+        "promotion_gate"
+      ],
+      "properties": {
+        "type": { "const": "session" },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^dreamnet\\.skillclaw-session-feeder\\.v[0-9]+(\\.[0-9]+)?$"
+        },
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{3,80}$" },
+        "timestamp": { "$ref": "#/$defs/utc_iso" },
+        "group_id": { "const": "dreamnet-staging" },
+        "priority_queue": { "type": "string", "minLength": 1 },
+        "grader_first": { "type": "boolean" },
+        "craft_tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z0-9_]+$" }
+        },
+        "promotion_gate": {
+          "const": "corps_grade_plus_university_test_staging_only"
+        }
+      }
+    },
+    "user_message_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "timestamp", "message"],
+      "properties": {
+        "type": { "const": "message" },
+        "timestamp": { "$ref": "#/$defs/utc_iso" },
+        "message": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "content"],
+          "properties": {
+            "role": { "const": "user" },
+            "content": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/text_block" }
+            }
+          }
+        }
+      }
+    },
+    "tool_call_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "session_id", "timestamp", "name", "arguments"],
+      "properties": {
+        "type": { "const": "toolCall" },
+        "session_id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{3,80}$" },
+        "timestamp": { "$ref": "#/$defs/utc_iso" },
+        "name": { "type": "string", "minLength": 1 },
+        "arguments": { "type": "object" }
+      }
+    },
+    "tool_result_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "timestamp", "message"],
+      "properties": {
+        "type": { "const": "message" },
+        "timestamp": { "$ref": "#/$defs/utc_iso" },
+        "message": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "toolName", "content"],
+          "properties": {
+            "role": { "const": "toolResult" },
+            "toolName": { "type": "string", "minLength": 1 },
+            "content": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/text_block" }
+            }
+          }
+        }
+      }
+    },
+    "assistant_message_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "timestamp", "message"],
+      "properties": {
+        "type": { "const": "message" },
+        "timestamp": { "$ref": "#/$defs/utc_iso" },
+        "message": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["role", "content"],
+          "properties": {
+            "role": { "const": "assistant" },
+            "content": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/text_block" }
+            }
+          }
+        }
+      }
+    },
+    "records_sequence": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        { "$ref": "#/$defs/session_line" },
+        { "$ref": "#/$defs/user_message_line" },
+        { "$ref": "#/$defs/tool_call_line" },
+        { "$ref": "#/$defs/tool_result_line" },
+        { "$ref": "#/$defs/assistant_message_line" }
+      ]
+    }
+  }
+}

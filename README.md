@@ -6,7 +6,7 @@ engine actually consumes (one `.json` per session, `turns[]` with genuine
 `aggregate`/`prm_score`/final-turn text). Built to the frozen bundle contract
 in `contracts/`.
 
-**Status: PROPOSED — staging only.** Evidence level: feeder v2.2 was executed
+**Status: PROPOSED — published at github.com/BrandonDucar/skillclaw-feeder.** Evidence level: feeder v2.2 was executed
 by the Cycle 26 checker driver — a synthetic known-pattern session grouped
 (`groups_out = 1`), the archive chain verified, and the P21 multi-round
 URL-encoding probe is caught by construction. The head file's SHA-256 matches
@@ -36,9 +36,9 @@ evolve engine is still owed (Verity host step).
 python3 -m py_compile skillclaw_session_feeder_v2_2_20261230.py
 ```
 
-> **License: PROPOSED.** The `LICENSE` file in this repo is MIT, staged
-> 2026-12-29. It is **not decided** — Brandon ratifies the license at publish
-> time. Do not treat this staging copy as a published grant.
+> **License: MIT.** The `LICENSE` file in this repo is MIT, staged
+> 2026-12-29 and published with this repo at
+> github.com/BrandonDucar/skillclaw-feeder.
 
 ## Provenance
 
@@ -47,4 +47,4 @@ Staged locally 2026-12-29 from the graded DreamNet thread artifacts of
 as graded; every file whose graded SHA-256 was on record reproduces that hash
 byte-for-byte (see the staging packet). The source drops in
 `~/workspace/dreamnet/dropbox-check-20261229/` remain the graded record.
-This repo is a local staging extraction — **not published, no remote**.
+This repo is published at github.com/BrandonDucar/skillclaw-feeder.
